@@ -242,7 +242,7 @@
     for (var i = startIndex; i < endIndex; i++) {
       if (photos[i]) {
         var thumbSrc = getThumbPath(photos[i]);
-        html += '<div class="gallery-tile" data-full-src="' + photos[i] + '">';
+        html += '<div class="gallery-tile" role="button" tabindex="0" aria-label="Ver foto en grande" data-full-src="' + photos[i] + '">';
         html += '<img src="' + thumbSrc + '" alt="Betrayer en vivo" loading="lazy" width="400" height="400" onerror="this.src=\'' + photos[i] + '\'"/>';
         html += '</div>';
       }
@@ -294,8 +294,8 @@
           videos.forEach(function (vId, idx) {
             var cls = idx === 0 ? "video-thumb is-active" : "video-thumb";
             var thumbUrl = "https://img.youtube.com/vi/" + vId + "/maxresdefault.jpg";
-            html += '<div class="' + cls + '" data-video-id="' + vId + '">';
-            html += '<img src="' + thumbUrl + '" alt="Miniatura de video">';
+            html += '<div class="' + cls + '" role="button" tabindex="0" aria-label="Reproducir video ' + (idx + 1) + '" data-video-id="' + vId + '">';
+            html += '<img src="' + thumbUrl + '" alt="Miniatura de video ' + (idx + 1) + '" loading="lazy">';
             html += '</div>';
           });
           carousel.innerHTML = html;
@@ -319,6 +319,15 @@
               toArray(allThumbs).forEach(function(t) { t.classList.remove("is-active"); });
               thumb.classList.add("is-active");
             }
+          });
+
+          // Manejar teclado (Enter / Space) en miniaturas de video
+          carousel.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            var thumb = e.target.closest(".video-thumb");
+            if (!thumb) return;
+            e.preventDefault();
+            thumb.click();
           });
         } catch (e) {}
       }
@@ -401,36 +410,22 @@
 
     if (toggle) {
       toggle.addEventListener("click", function () {
-        nav.classList.toggle("is-open");
+        var isOpen = nav.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
       });
     }
     toArray(links).forEach(function (link) {
       link.addEventListener("click", function () {
         nav.classList.remove("is-open");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
       });
     });
-
-    // resaltar el link activo según la sección visible
-    var sections = Array.prototype.map.call(links, function (l) {
-      return document.querySelector(l.getAttribute("href"));
-    }).filter(Boolean);
-
-    if ("IntersectionObserver" in window && sections.length) {
-      var obs = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              var id = "#" + entry.target.id;
-              toArray(links).forEach(function (l) {
-                l.classList.toggle("is-active", l.getAttribute("href") === id);
-              });
-            }
-          });
-        },
-        { rootMargin: "-45% 0px -50% 0px" }
-      );
-      sections.forEach(function (s) { obs.observe(s); });
-    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) {
+        nav.classList.remove("is-open");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+      }
+    });
   }
 
   /* =======================================================================
@@ -882,6 +877,23 @@
       if (idx >= 0) open(idx);
     });
 
+    // keyboard activation (Enter / Space) on gallery tiles
+    document.body.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var tile = e.target.closest('.gallery-tile');
+      if (!tile) return;
+      e.preventDefault();
+      var fullSrc = tile.getAttribute('data-full-src');
+      if (!fullSrc) {
+        var img = tile.querySelector('img');
+        if (img) fullSrc = img.getAttribute('src');
+      }
+      if (!fullSrc) return;
+      var photos = getRealPhotos();
+      var idx = photos.indexOf(fullSrc);
+      if (idx >= 0) open(idx);
+    });
+
     if (lbClose) lbClose.addEventListener('click', close);
     if (lbPrev) lbPrev.addEventListener('click', prev);
     if (lbNext) lbNext.addEventListener('click', next);
@@ -946,7 +958,7 @@
     var currentLang = localStorage.getItem('betrayer_lang') || 'es';
     var toggleBtn = document.getElementById('currentLangBtn');
     var menuBtnList = document.querySelectorAll('.lang-menu button');
-    var flags = { es: '🇨🇱', en: '🇺🇸', de: '🇩🇪', fr: '🇫🇷', it: '🇮🇹', uk: '🇺🇦' };
+    var flags = { es: 'ES', en: 'EN', de: 'DE', fr: 'FR', it: 'IT', uk: 'UK' };
 
     function setLanguage(lang) {
       if (!I18N_LANGUAGES[lang]) lang = 'es';
@@ -978,11 +990,19 @@
     if (toggleBtn) {
       toggleBtn.addEventListener('click', function(e) {
         e.stopPropagation();
-        this.parentElement.classList.toggle('is-open');
+        var isOpen = this.parentElement.classList.toggle('is-open');
+        toggleBtn.setAttribute('aria-expanded', String(isOpen));
       });
       document.addEventListener('click', function(e) {
         if (!toggleBtn.parentElement.contains(e.target)) {
           toggleBtn.parentElement.classList.remove('is-open');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && toggleBtn.parentElement.classList.contains('is-open')) {
+          toggleBtn.parentElement.classList.remove('is-open');
+          toggleBtn.setAttribute('aria-expanded', 'false');
         }
       });
     }
@@ -990,7 +1010,10 @@
     for (var i = 0; i < menuBtnList.length; i++) {
       menuBtnList[i].addEventListener('click', function() {
         setLanguage(this.getAttribute('data-lang'));
-        if (toggleBtn) toggleBtn.parentElement.classList.remove('is-open');
+        if (toggleBtn) {
+          toggleBtn.parentElement.classList.remove('is-open');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+        }
       });
     }
   }
@@ -1155,10 +1178,18 @@
     document.body.style.overflow = ""; // Restore scrolling
   };
 
-  // Close modal on Escape key
+  // Close modal on Escape key & keyboard open for member cards
   document.addEventListener("keydown", function(e) {
     if (e.key === "Escape") {
       window.closeMemberModal();
+      return;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      var card = e.target.closest(".member-card");
+      if (card) {
+        e.preventDefault();
+        window.openMemberModal(card);
+      }
     }
   });
 
@@ -1166,35 +1197,42 @@
      Visual Overhaul: Preloader & Custom Cursor
      ======================================================================= */
   function setupVisualOverhaul() {
-    // 1. Preloader
-    window.addEventListener("load", function() {
-      var preloader = document.getElementById("preloader");
-      if (preloader) {
+    // 1. Preloader (guarded safety timeout so slow embeds never block users)
+    var preloader = document.getElementById("preloader");
+    if (preloader) {
+      var dismissed = false;
+      function dismissPreloader() {
+        if (dismissed) return;
+        dismissed = true;
+        preloader.classList.add("hidden");
         setTimeout(function() {
-          preloader.classList.add("hidden");
-          setTimeout(function() {
-            preloader.remove(); // Removed from DOM
-          }, 500); // Wait for transition to finish
-        }, 500); // 500ms minimum display time for the cool glitch
+          if (preloader.parentNode) preloader.remove();
+        }, 500);
       }
-    });
+      window.addEventListener("load", function() {
+        setTimeout(dismissPreloader, 250);
+      });
+      setTimeout(dismissPreloader, 1500);
+    }
 
-    // 2. Custom Cursor (magnetic effect)
+    // 2. Custom Cursor (magnetic effect with event delegation)
     var cursor = document.getElementById("custom-cursor");
     if (cursor && window.matchMedia("(pointer: fine)").matches) {
+      var hoverSelector = "a, button, .member-card, .gallery-tile, .video-thumb, .lb-nav, .lb-close, .member-modal-close, .globe-modal-close, input, textarea, select, #globe-city-list li";
       document.addEventListener("mousemove", function(e) {
         cursor.style.left = e.clientX + "px";
         cursor.style.top = e.clientY + "px";
+        cursor.classList.add("is-visible");
       });
-
-      var hoverElements = document.querySelectorAll("a, button, .member-card, .gallery-tile, .lb-nav, .lb-close, .member-modal-close, input, textarea");
-      hoverElements.forEach(function(el) {
-        el.addEventListener("mouseenter", function() {
+      document.addEventListener("mouseover", function(e) {
+        if (e.target.closest(hoverSelector)) {
           cursor.classList.add("hover");
-        });
-        el.addEventListener("mouseleave", function() {
+        }
+      });
+      document.addEventListener("mouseout", function(e) {
+        if (e.target.closest(hoverSelector) && (!e.relatedTarget || !e.relatedTarget.closest(hoverSelector))) {
           cursor.classList.remove("hover");
-        });
+        }
       });
     }
   }
@@ -1215,6 +1253,7 @@
      Ultra-Premium 3D Tilt Effect
      ======================================================================= */
   function setupTiltEffect() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var tiltCards = document.querySelectorAll(".merch-card, .member-card");
     if (!tiltCards.length || !window.matchMedia("(pointer: fine)").matches) return;
 
