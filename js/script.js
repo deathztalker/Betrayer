@@ -148,9 +148,39 @@
   }
 
   function fillShowsBoard(board, shows) {
-    var sorted = shows.slice().sort(function (a, b) {
+    var upcoming = [];
+    var past = [];
+    shows.forEach(function (show) {
+      if (isFuture(parseISODate(show.date))) {
+        upcoming.push(show);
+      } else {
+        past.push(show);
+      }
+    });
+    upcoming.sort(function (a, b) {
       return parseISODate(a.date) - parseISODate(b.date);
     });
+    past.sort(function (a, b) {
+      return parseISODate(b.date) - parseISODate(a.date);
+    });
+    var sorted = upcoming.concat(past);
+
+    // Actualizar pastilla de próxima tocata en el Hero
+    var nextShowEl = document.querySelector("[data-next-show]");
+    if (nextShowEl) {
+      if (upcoming.length > 0) {
+        var next = upcoming[0];
+        var nd = parseISODate(next.date);
+        var ndDay = ("0" + nd.getDate()).slice(-2);
+        var ndMonth = MONTHS_ES[nd.getMonth()];
+        nextShowEl.innerHTML =
+          '<span class="dot" aria-hidden="true"></span><span>Próxima · ' +
+          ndDay + " " + ndMonth + " · " + next.venue + ", " + next.city + " →</span>";
+        nextShowEl.hidden = false;
+      } else {
+        nextShowEl.hidden = true;
+      }
+    }
 
     var html = "";
     sorted.forEach(function (show) {
@@ -160,7 +190,7 @@
       var month = MONTHS_ES[d.getMonth()];
       var year = d.getFullYear();
 
-      html += '<article class="flyer">';
+      html += '<article class="flyer' + (future ? "" : " is-past") + '">';
       if (show.flyer) {
         html += '<img class="flyer-img" src="' + show.flyer + '" alt="Afiche ' + show.venue + '" loading="lazy">';
       }
@@ -397,6 +427,7 @@
     var toggle = document.querySelector("[data-nav-toggle]");
     var links = document.querySelectorAll("[data-nav-link]");
     var backTopFloat = document.querySelector(".back-top-float");
+    var progressBar = document.querySelector("[data-scroll-progress]");
     if (!nav) return;
 
     function onScroll() {
@@ -404,9 +435,15 @@
       if (backTopFloat) {
         backTopFloat.classList.toggle("is-visible", window.scrollY > 500);
       }
+      if (progressBar) {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+        progressBar.style.transform = "scaleX(" + progress + ")";
+      }
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
 
     if (toggle) {
       toggle.addEventListener("click", function () {

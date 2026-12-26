@@ -155,6 +155,21 @@ section {
   color: var(--bone);
 }
 
+/* ---- Scroll progress bar ------------------------------------------------*/
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 650;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--blood), var(--rust-bright));
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
 /* ---- Focus accessibility ------------------------------------------------*/
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .member-card:focus-visible, .gallery-tile:focus-visible, .video-thumb:focus-visible, #globe-city-list li:focus-visible{
   outline: 2px solid var(--rust-bright);
@@ -502,6 +517,40 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   opacity:0; animation: fadeUp .8s var(--ease) 1s forwards;
 }
 
+.hero-next-show {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem .95rem;
+  background: rgba(125,20,20,.18);
+  border: 1px solid rgba(211,114,47,.42);
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--bone);
+  opacity: 0;
+  animation: fadeUp .8s var(--ease) 1.1s forwards;
+  transition: border-color .25s var(--ease), background .25s var(--ease), transform .25s var(--ease);
+}
+.hero-next-show[hidden] { display: none !important; }
+.hero-next-show:hover {
+  border-color: var(--rust-bright);
+  background: rgba(125,20,20,.34);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.hero-next-show .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rust-bright);
+  box-shadow: 0 0 8px var(--rust-bright);
+  flex-shrink: 0;
+}
+
 .hero-scroll{
   position:absolute; bottom: 2.2rem; left:50%; transform: translateX(-50%);
   display:flex; flex-direction:column; align-items:center; gap:.5rem;
@@ -512,6 +561,39 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .hero-scroll svg{ width:14px; height:18px; animation: bob 1.8s ease-in-out infinite; }
 @keyframes fadeUpCenter { from{ opacity:0; transform: translate(-50%, 10px); } to{ opacity:1; transform: translate(-50%, 0); } }
 @keyframes bob{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(6px); } }
+
+/* ---- Zine industrial ticker ---------------------------------------------*/
+.zine-ticker {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(19, 17, 16, 0.88);
+  padding: .7rem 0;
+  user-select: none;
+}
+.zine-ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  width: max-content;
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  animation: zineTicker 34s linear infinite;
+}
+.zine-ticker:hover .zine-ticker-track {
+  animation-play-state: paused;
+}
+.zine-ticker-track .sep {
+  color: var(--rust-bright);
+}
+@keyframes zineTicker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
 
 /* ---- Reveal on scroll ---------------------------------------------------*/
 /* Visible by default — no JS required. JS adds .js-ready to <body> and only
@@ -580,6 +662,22 @@ body.js-ready .reveal.is-visible{ opacity:1; transform: translateY(0); }
 .member-info{ padding: 1.1rem 1.1rem 1.3rem; }
 .member-info .name{ font-family: var(--font-display); font-weight:700; font-size:1.15rem; text-transform:uppercase; line-height:1.05; }
 .member-info .role{ font-family: var(--font-mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color: var(--rust-bright); margin-top:.4rem; display:block; }
+.member-info .member-bio-hint{
+  display: inline-block;
+  margin-top: .75rem;
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  border-bottom: 1px solid transparent;
+  transition: color .25s var(--ease), border-color .25s var(--ease);
+}
+.member-card:hover .member-bio-hint,
+.member-card:focus-visible .member-bio-hint{
+  color: var(--bone);
+  border-bottom-color: var(--rust-bright);
+}
 
 @media (max-width: 980px){ .lineup-grid{ grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 620px){ .lineup-grid{ grid-template-columns: repeat(2, 1fr); } }
@@ -648,6 +746,8 @@ body.js-ready .reveal.is-visible{ opacity:1; transform: translateY(0); }
 .flyer:nth-child(odd){ transform: rotate(-1.6deg); }
 .flyer:nth-child(even){ transform: rotate(1.4deg); }
 .flyer:hover{ transform: rotate(0) translateY(-6px); box-shadow: 0 22px 34px rgba(0,0,0,.5); }
+.flyer.is-past{ opacity: .78; }
+.flyer.is-past:hover{ opacity: 1; }
 .flyer::before{ /* tape */
   content:"";
   position:absolute; top:-10px; left:50%; transform: translateX(-50%) rotate(-3deg);
@@ -1511,6 +1611,7 @@ a:hover{ color: var(--rust-bright); }
   .section-title::before, .section-title::after{ display: none; }
   .hero-logo{ animation: heroLogoIn 0s forwards; }
   .hero-logo:hover{ animation: none; }
+  .zine-ticker-track{ animation: none; }
   .hero-scroll svg{ animation: none; }
   #preloader .logo{ animation: none; }
   .globe-tooltip .tooltip-dot{ animation: none; }

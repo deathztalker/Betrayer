@@ -239,6 +239,7 @@
 </div>
 <div id="custom-cursor"></div>
 <a href="#main-content" class="skip-link">Saltar al contenido</a>
+<div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 
 <!-- ============================= NAV ============================= -->
 <nav class="nav" data-nav>
@@ -303,12 +304,28 @@
         <span data-i18n="hero.btn.shows">Ver tocatas</span>
       </a>
     </div>
+    <a class="hero-next-show" data-next-show href="#tocatas" hidden></a>
   </div>
   <a class="hero-scroll" href="#la-banda" aria-label="Bajar">
     <span data-i18n="hero.scroll">Bajar</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
   </a>
 </header>
+
+<div class="zine-ticker" aria-hidden="true">
+  <div class="zine-ticker-track">
+    <span>Thrash Death</span><span class="sep">·</span>
+    <span>Talca, Chile</span><span class="sep">·</span>
+    <span>Betrayer LP</span><span class="sep">·</span>
+    <span>Maule Underground</span><span class="sep">·</span>
+    <span>Sin Modas · Sin Asco</span><span class="sep">·</span>
+    <span>Thrash Death</span><span class="sep">·</span>
+    <span>Talca, Chile</span><span class="sep">·</span>
+    <span>Betrayer LP</span><span class="sep">·</span>
+    <span>Maule Underground</span><span class="sep">·</span>
+    <span>Sin Modas · Sin Asco</span><span class="sep">·</span>
+  </div>
+</div>
 
 <!-- ============================= LA BANDA ============================= -->
 <section id="la-banda">
@@ -347,53 +364,58 @@
     </div>
     <div class="lineup-grid">
 
-      <div class="member-card reveal" tabindex="0" role="button" data-bio="Biografía de Matías Bravo en construcción. Aquí puedes agregar toda la leyenda, gustos musicales, equipos que usa y su historia en la banda." onclick="openMemberModal(this)">
+      <div class="member-card reveal" tabindex="0" role="button" data-bio="La garganta detrás de la furia de Betrayer. Forjado en el underground talquino a punta de thrash ochentero y death metal de la vieja escuela, Matías transforma la rabia cotidiana y las temáticas oscuras del disco en un grito seco y frontal sobre el escenario. Sin poses ni filtros: micrófono en mano, dirige el mosh de principio a fin." onclick="openMemberModal(this)">
         <div class="member-photo">
           <img src="assets/members/matias-bravo.webp" alt="Matías Bravo" loading="lazy" width="300" height="400">
         </div>
         <div class="member-info">
           <span class="name">Matías Bravo</span>
           <span class="role" data-i18n="lineup.role.voz">Voz</span>
+          <span class="member-bio-hint" data-i18n="lineup.bio">Ver bio +</span>
         </div>
       </div>
 
-      <div class="member-card reveal" tabindex="0" role="button" data-bio="Biografía de Juan Vásquez en construcción. Aquí puedes agregar toda la leyenda, gustos musicales, equipos que usa y su historia en la banda." onclick="openMemberModal(this)">
+      <div class="member-card reveal" tabindex="0" role="button" data-bio="Arquitecto de los riffs más cortantes y agresivos de la banda. Influenciado por el thrash alemán, el death metal noventero y la escuela extrema chilena, Juan aporta velocidad quirúrgica, palm-mutes demoledores y solos filosos que definen el filo oscuro de Betrayer tanto en estudio como en vivo." onclick="openMemberModal(this)">
         <div class="member-photo">
           <img src="assets/members/juan-vasquez.webp" alt="Juan Vásquez" loading="lazy" width="300" height="400">
         </div>
         <div class="member-info">
           <span class="name">Juan Vásquez</span>
           <span class="role" data-i18n="lineup.role.guitarra">Guitarra</span>
+          <span class="member-bio-hint" data-i18n="lineup.bio">Ver bio +</span>
         </div>
       </div>
 
-      <div class="member-card reveal" tabindex="0" role="button" data-bio="Biografía de Juan Pablo Rojas en construcción. Aquí puedes agregar toda la leyenda, gustos musicales, equipos que usa y su historia en la banda." onclick="openMemberModal(this)">
+      <div class="member-card reveal" tabindex="0" role="button" data-bio="La otra mitad del muro de doble guitarra que sostiene el sonido de Betrayer. Especialista en armonías sombrías, cambios de ritmo aplastantes y distorsión cruda, Juan Pablo equilibra la violencia rítmica con pasajes densos y pesados pensados para reventar parlantes en cualquier escenario del Maule y más allá." onclick="openMemberModal(this)">
         <div class="member-photo">
           <img src="assets/members/juan-pablo-rojas.webp" alt="Juan Pablo Rojas" loading="lazy" width="300" height="400">
         </div>
         <div class="member-info">
           <span class="name">Juan Pablo Rojas</span>
           <span class="role" data-i18n="lineup.role.guitarra">Guitarra</span>
+          <span class="member-bio-hint" data-i18n="lineup.bio">Ver bio +</span>
         </div>
       </div>
 
-      <div class="member-card reveal" tabindex="0" role="button" data-bio="Biografía de Lucas Sepúlveda en construcción. Aquí puedes agregar toda la leyenda, gustos musicales, equipos que usa y su historia en la banda." onclick="openMemberModal(this)">
+      <div class="member-card reveal" tabindex="0" role="button" data-bio="El peso subterráneo de la banda. Con una pulsación firme, grave y metálica, Lucas amarra las dos guitarras con la batería para darle a Betrayer esa pegada densa que se siente directo en el pecho. Su ataque con uñeta y líneas contundentes mantienen la maquinaria andando a toda máquina en cada tocata." onclick="openMemberModal(this)">
         <div class="member-photo">
           <img src="assets/members/lucas-sepulveda.webp" alt="Lucas Sepúlveda" loading="lazy" width="300" height="400">
         </div>
         <div class="member-info">
           <span class="name">Lucas Sepúlveda</span>
           <span class="role" data-i18n="lineup.role.bajo">Bajo</span>
+          <span class="member-bio-hint" data-i18n="lineup.bio">Ver bio +</span>
         </div>
       </div>
 
-      <div class="member-card reveal" tabindex="0" role="button" data-bio="Biografía de Pipe Toloza en construcción. Aquí puedes agregar toda la leyenda, gustos musicales, equipos que usa y su historia en la banda." onclick="openMemberModal(this)">
+      <div class="member-card reveal" tabindex="0" role="button" data-bio="El motor implacable detrás de los parches. Entre doble bombo incendiario, cortes precisos y cambios de tempo agresivos heredados del thrash y el death clásico, Pipe marca el pulso frenético que empuja cada tema al límite. Energía pura, pegada seca y resistencia a prueba de tocatas interminables." onclick="openMemberModal(this)">
         <div class="member-photo">
           <img src="assets/members/pipe-toloza.webp" alt="Pipe Toloza" loading="lazy" width="300" height="400">
         </div>
         <div class="member-info">
           <span class="name">Pipe Toloza</span>
           <span class="role" data-i18n="lineup.role.bateria">Batería</span>
+          <span class="member-bio-hint" data-i18n="lineup.bio">Ver bio +</span>
         </div>
       </div>
 
