@@ -233,11 +233,25 @@
     galleryPage = 0;
     fillGalleryGrid(grid, galleryPhotos);
 
+    var fallbackCalled = false;
+    function loadFromGitHubFallback() {
+      if (fallbackCalled) return;
+      fallbackCalled = true;
+      fetchGitHubDir("assets/gallery", function (photos) {
+        if (photos && photos.length) {
+          GALLERY = photos;
+          galleryPhotos = photos;
+          galleryPage = 0;
+          fillGalleryGrid(grid, galleryPhotos);
+        }
+      });
+    }
+
     // Luego cargar la lista completa desde gallery.json
     var xhr = new XMLHttpRequest();
     xhr.open("GET", "data/gallery.json");
     xhr.onload = function () {
-      if (xhr.status === 200) {
+      if (xhr.status === 200 || (xhr.status === 0 && xhr.responseText)) {
         try {
           var photos = JSON.parse(xhr.responseText);
           if (photos && photos.length) {
@@ -245,12 +259,21 @@
             galleryPhotos = photos;
             galleryPage = 0;
             fillGalleryGrid(grid, galleryPhotos);
+            return;
           }
-        } catch (e) { /* JSON inválido, mantener respaldo */ }
+        } catch (e) { /* JSON inválido, intentar respaldo de GitHub */ }
       }
+      loadFromGitHubFallback();
     };
-    xhr.onerror = function () { /* sin conexión, mantener respaldo */ };
-    xhr.send();
+    xhr.onerror = function () {
+      // Ej: al abrir index.html directo con file:// (CORS bloquea XHR local)
+      loadFromGitHubFallback();
+    };
+    try {
+      xhr.send();
+    } catch (e) {
+      loadFromGitHubFallback();
+    }
   }
 
   function getThumbPath(fullPath) {
@@ -728,21 +751,13 @@
     if (!lightbox || !lbImg) return;
 
     var currentIndex = 0;
+    var activePhotos = [];
     var unsubLikes = null;
     var unsubComments = null;
 
     function getRealPhotos() {
-      // Re-evaluate GALLERY dynamically
-      var allPhotos = window.GALLERY ? window.GALLERY.filter(function (src) { return !!src; }) : [];
-      // Collect all data-full-src from .gallery-tile on the page to include merch
-      var allTiles = document.querySelectorAll('.gallery-tile[data-full-src]');
-      allTiles.forEach(function(tile) {
-        var src = tile.getAttribute('data-full-src');
-        if (src && allPhotos.indexOf(src) === -1) {
-          allPhotos.push(src);
-        }
-      });
-      return allPhotos;
+      if (activePhotos.length) return activePhotos;
+      return galleryPhotos.filter(function (src) { return !!src; });
     }
 
     function getCurrentPath() {
@@ -896,22 +911,44 @@
       });
     }
 
-    // click on gallery tiles across the entire document
-    document.body.addEventListener('click', function (e) {
-      var tile = e.target.closest('.gallery-tile');
-      if (!tile) return;
-      
-      // If it's a gallery tile, we handle it
+    function collectSectionPhotos(tile) {
+      var photos = [];
+      if (tile.closest('#merch')) {
+        var merchTiles = document.querySelectorAll('#merch .gallery-tile[data-full-src]');
+        merchTiles.forEach(function (t) {
+          var src = t.getAttribute('data-full-src');
+          if (src && photos.indexOf(src) === -1) photos.push(src);
+        });
+        return photos;
+      }
+      photos = galleryPhotos.filter(function (src) { return !!src; });
+      if (!photos.length) {
+        var gridTiles = document.querySelectorAll('[data-gallery-grid] .gallery-tile[data-full-src]');
+        gridTiles.forEach(function (t) {
+          var src = t.getAttribute('data-full-src');
+          if (src && photos.indexOf(src) === -1) photos.push(src);
+        });
+      }
+      return photos;
+    }
+
+    function openFromTile(tile) {
       var fullSrc = tile.getAttribute('data-full-src');
       if (!fullSrc) {
         var img = tile.querySelector('img');
         if (img) fullSrc = img.getAttribute('src');
       }
       if (!fullSrc) return;
-      
-      var photos = getRealPhotos();
-      var idx = photos.indexOf(fullSrc);
+      activePhotos = collectSectionPhotos(tile);
+      var idx = activePhotos.indexOf(fullSrc);
       if (idx >= 0) open(idx);
+    }
+
+    // click on gallery tiles across the entire document
+    document.body.addEventListener('click', function (e) {
+      var tile = e.target.closest('.gallery-tile');
+      if (!tile) return;
+      openFromTile(tile);
     });
 
     // keyboard activation (Enter / Space) on gallery tiles
@@ -920,15 +957,7 @@
       var tile = e.target.closest('.gallery-tile');
       if (!tile) return;
       e.preventDefault();
-      var fullSrc = tile.getAttribute('data-full-src');
-      if (!fullSrc) {
-        var img = tile.querySelector('img');
-        if (img) fullSrc = img.getAttribute('src');
-      }
-      if (!fullSrc) return;
-      var photos = getRealPhotos();
-      var idx = photos.indexOf(fullSrc);
-      if (idx >= 0) open(idx);
+      openFromTile(tile);
     });
 
     if (lbClose) lbClose.addEventListener('click', close);
